@@ -354,7 +354,7 @@ def main():
         # フィルタ: 見出しの▽で絞り込み（行を隠すだけ・式の値は動かない）→並べ替え→解除
         fl = ev(sock, "(function(){var K=window.CalcKit;"
                       "K.select('AQ1');"
-                      "K.pasteText('担当\\t件数\\n井内\\t3\\n西田\\t1\\n井内\\t5\\n山本\\t2\\n西田\\t4');"
+                      "K.pasteText('担当\\t件数\\n伊藤\\t3\\n鈴木\\t1\\n伊藤\\t5\\n佐藤\\t2\\n鈴木\\t4');"
                       "K.setCell('AS2','=SUM(AR2:AR6)');"
                       "K.select('AQ1','AR6');K.addFilter();"
                       "var btn=function(c){return [...document.querySelectorAll('.fh-btn')]"
@@ -362,7 +362,7 @@ def main():
                       "btn(42).click();"                     # AQ列=index42
                       "var rows=[...document.querySelectorAll('#fp-list .fp-row')];"
                       "var names=rows.map(function(e){return e.textContent;});"
-                      "rows.find(function(e){return e.textContent.indexOf('西田')===0;})"
+                      "rows.find(function(e){return e.textContent.indexOf('鈴木')===0;})"
                       ".querySelector('input').click();"
                       "var tb=document.querySelector('#grid-t tbody');"
                       "var vis=[...tb.rows].slice(0,6).map(function(tr){return tr.style.display!=='none';});"
