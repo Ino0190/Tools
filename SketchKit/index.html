@@ -58,6 +58,10 @@ button.tb:disabled{opacity:.3}
 #scrolls .item button{flex:none;min-height:34px;border:1px solid var(--line);border-radius:8px;background:#fafafa;font:inherit;font-size:12px;color:var(--ink);padding:4px 8px}
 #scrolls .item button.del{color:#c0392b}
 #scrolls button.new{min-height:38px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:#fff;font:inherit;padding:4px 12px}
+#textEd{position:fixed;z-index:8;display:none;min-width:320px;min-height:1.6em;margin:0;padding:2px 4px;border:1.5px dashed var(--acc);border-radius:4px;
+ background:rgba(255,255,255,.75);outline:none;resize:none;overflow:hidden;white-space:pre;line-height:1.3;
+ font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;-webkit-user-select:text;user-select:text;touch-action:auto}
+#textEd.open{display:block}
 #toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:rgba(30,30,30,.86);color:#fff;
  padding:8px 14px;border-radius:18px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.show{opacity:1}
@@ -82,6 +86,7 @@ button.tb:disabled{opacity:.3}
    <button class="tb" data-tip="brush" title="筆ペン（筆圧で太さが変わる）  B"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M14 12 L21 4 L23 6 L16 14"/><path d="M14 12 C10 12 9 15 8.5 17 C8 19 6 21 4 21 C8 22.5 13 21.5 15 18 C16 16.5 16 15 16 14 Z" fill="currentColor"/></svg></button>
    <button class="tb" data-tip="pencil" title="鉛筆（筆圧で少し太さが変わる）  N"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 22 L5.5 16.5 L17 5 L21 9 L9.5 20.5 Z"/><path d="M5.5 16.5 L9.5 20.5"/><path d="M4 22 L6.2 21.4 L4.6 19.8 Z" fill="currentColor"/><path d="M15 7 L19 11"/></svg></button>
    <button class="tb" data-tip="marker" title="マーカー（半透明）  M"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 18 L6 20 L6 22 L10 22 L12 20"/><path d="M8 18 L18 6 L22 10 L12 20 Z"/><path d="M3 23.5 H23" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg></button>
+   <button class="tb" data-tip="text" title="文字（Apple Pencilで手書きすると文字になる）  T"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6 V4.5 H21 V6"/><path d="M13 4.5 V21"/><path d="M9.5 21 H16.5"/></svg></button>
    <button class="tb" data-tip="eraser" title="消しゴム  E"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 21 L4 15 L14 5 L22 13 L14 21 Z"/><path d="M9 10 L17 18"/><path d="M14 21 H22" stroke-linecap="round"/></svg></button>
   </div>
   <div class="sep"></div>
@@ -124,7 +129,7 @@ button.tb:disabled{opacity:.3}
  <h4>移動</h4>
  <div class="row"><button class="mb" id="goStart">最初へ</button><button class="mb" id="goEnd">最後の絵へ</button><button class="mb" id="goFit">全体の高さ</button></div>
  <h4>使い方</h4>
- <div class="help">Apple Pencilで描きます。指1本でスクロール、指2本でつまんで拡大・縮小。2本指でトンとタップすると戻す、3本指でやり直す。描いたものは巻物ごとにこのiPadのSafariへ自動で保存されます。巻物の切り替え・新しい巻物は左下から。大事な絵は書き出してGoogle Driveなどに残してください。</div>
+ <div class="help">Apple Pencilで描きます。文字ツール（T）で紙を押すと入力欄が出て、ペンで手書きすると文字になります（iPadのスクリブル）。指1本でスクロール、指2本でつまんで拡大・縮小。2本指でトンとタップすると戻す、3本指でやり直す。描いたものは巻物ごとにこのiPadのSafariへ自動で保存されます。巻物の切り替え・新しい巻物は左下から。大事な絵は書き出してGoogle Driveなどに残してください。</div>
  <h4></h4>
  <div class="row"><button class="mb danger" id="clearAll">全部消す（戻すで戻せます）</button></div>
 </div>
@@ -132,6 +137,7 @@ button.tb:disabled{opacity:.3}
  <div class="head"><b>巻物</b><button class="new" id="newScroll">新しい巻物</button></div>
  <div id="scrollList"></div>
 </div>
+<textarea id="textEd" rows="1" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ここにペンで書く"></textarea>
 <div id="toast"></div>
 
 <script>
@@ -143,7 +149,9 @@ const TIPS={
  brush: {kind:'ribbon', label:'筆ペン', size:10, alpha:1,   pmin:.12, gamma:.9},
  pencil:{kind:'ribbon', label:'鉛筆',   size:2.4,alpha:.85, pmin:.5,  gamma:1},
  marker:{kind:'line',   label:'マーカー',size:18, alpha:.4,  cap:'round'},
+ text:  {kind:'text',   label:'文字',   size:28, alpha:1},
 };
+const LH=1.3,TEXT_FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
 const PALETTE=['#1a1a1a','#7a7a7a','#e0402f','#f08c1a','#f2c21b','#2f9e44','#1c6fd1','#7b4fc9'];
 const $=id=>document.getElementById(id);
 let strokes=[];                    // 確定した線（中身は書き換えない。消すときは作り直す）
@@ -168,7 +176,7 @@ let saveTimer=0;
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDoc,600);}
 // 巻物は 'scroll:<id>' に1本ずつ。{id,name,created,updated,strokes,nextId,view}
 let roll={id:null,name:'巻物 1',created:0,updated:0};
-const plain=list=>list.map(s=>({id:s.id,t:s.t,c:s.c,w:s.w,a:s.a,p:s.p}));
+const plain=list=>list.map(s=>s.t==='text'?{id:s.id,t:s.t,c:s.c,w:s.w,a:s.a,p:s.p,text:s.text}:{id:s.id,t:s.t,c:s.c,w:s.w,a:s.a,p:s.p});
 let dirty=false;
 function saveDoc(){clearTimeout(saveTimer);if(!db||!roll.id)return Promise.resolve();if(dirty){roll.updated=Date.now();dirty=false;}
  const rec={id:roll.id,name:roll.name,created:roll.created,updated:roll.updated,strokes:plain(strokes),nextId,view:{x:view.x,y:view.y,zr:view.z/fitZ()}};
@@ -181,8 +189,10 @@ function listScrolls(){return new Promise(res=>{if(!db)return res([]);try{const 
  const r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(!c){out.sort((a,b)=>b.updated-a.updated);return res(out);}
   if(String(c.key).startsWith('scroll:'))out.push(c.value);c.continue();};r.onerror=()=>res(out);}catch(_){res([]);}});}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function toStrokes(arr){return(arr||[]).filter(s=>s&&TIPS[s.t]&&s.p&&s.p.length>=3).map(s=>{const o={id:nextId++,t:s.t,c:/^#[0-9a-f]{3,8}$/i.test(s.c)?s.c:'#1a1a1a',
- w:Math.max(.1,Math.min(200,+s.w||2)),a:Math.max(.02,Math.min(1,+s.a||1)),p:Array.from(s.p,Number)};o.b=bboxOf(o);return o;});}
+function toStrokes(arr){const out=[];for(const s of arr||[]){if(!s||!TIPS[s.t]||!s.p||s.p.length<3)continue;
+ const c=/^#[0-9a-f]{3,8}$/i.test(s.c)?s.c:'#1a1a1a',w=Math.max(.1,Math.min(200,+s.w||2)),a=Math.max(.02,Math.min(1,+s.a||1));
+ if(s.t==='text'){const tx=String(s.text||'').slice(0,5000);if(tx.trim())out.push(mkText(tx,+s.p[0]||0,+s.p[1]||0,w,c,a));continue;}
+ out.push(mkStroke(s.t,c,w,a,Array.from(s.p,Number)));}return out;}
 async function nextName(){const ls=await listScrolls();let n=0;for(const r of ls){const m=/^巻物 (\d+)$/.exec(r.name);if(m)n=Math.max(n,+m[1]);}return'巻物 '+(Math.max(n,ls.length)+1);}
 function loadInto(rec){dirty=false;roll={id:rec.id,name:rec.name,created:rec.created,updated:rec.updated};nextId=1;strokes=toStrokes(rec.strokes);
  undoStack=[];redoStack=[];S.cur=rec.id;saveSettings();
@@ -220,7 +230,11 @@ function smoothPressure(a){if(a.length<3)return a;const o=a.map(q=>q.slice());
 function widthAt(t,p){const T=TIPS[t];return T.pmin+(1-T.pmin)*Math.pow(Math.max(0,Math.min(1,p)),T.gamma);}
 // 線の形: {type:'line', segs, w} か {type:'fill', segs}
 function shapeOf(s,asLine){
- const T=TIPS[s.t];let pts=rawPts(s);
+ const T=TIPS[s.t];
+ if(s.t==='text'){const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return{type:'text',svg:(ox,oy)=>{const x=r2(s.p[0]-ox),y=r2(s.p[1]-oy),lines=textLines(s);
+   return `<text x="${x}" y="${y}" font-size="${r2(s.w)}" font-family="Hiragino Sans, Noto Sans JP, sans-serif" data-bk-font="noto-sans-r" fill="${s.c}"${s.a<1?` fill-opacity="${r2(s.a)}"`:''} xml:space="preserve">`+
+    lines.map((l,i)=>`<tspan x="${x}" ${i?`dy="${r2(s.w*LH)}"`:`y="${y}"`}>${esc(l)}</tspan>`).join('')+'</text>';}};}let pts=rawPts(s);
  if(T.kind==='line'||asLine){
   let w=s.w;
   if(T.kind==='ribbon'){let sum=0;for(const q of pts)sum+=widthAt(s.t,q[2]);w=s.w*sum/pts.length;}
@@ -250,9 +264,15 @@ const pathCache=new WeakMap();
 function path2d(s){let p=pathCache.get(s);if(p)return p;const sh=shapeOf(s,false);p=new Path2D();
  sh.segs.forEach((g,i)=>{if(i===0)p.moveTo(g[0],g[1]);p.bezierCurveTo(g[2],g[3],g[4],g[5],g[6],g[7]);});
  if(sh.type==='fill')p.closePath();p._sh=sh;pathCache.set(s,p);return p;}
-function bboxOf(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<s.p.length;i+=3){const x=s.p[i],y=s.p[i+1];
+function bboxOf(s){if(s.t==='text')return textBox(s);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<s.p.length;i+=3){const x=s.p[i],y=s.p[i+1];
  if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}const h=s.w/2+1;return[x0-h,y0-h,x1+h,y1+h];}
 function mkStroke(t,c,w,a,flat){const s={id:nextId++,t,c,w,a,p:flat};s.b=bboxOf(s);return s;}
+// 文字: p=[左, 1行目のベースライン, 0]、w=文字の大きさ
+const measureCtx=document.createElement('canvas').getContext('2d');
+function textLines(s){return String(s.text).split('\n');}
+function textBox(s){measureCtx.font=`${s.w}px ${TEXT_FONT}`;const ls=textLines(s);let mw=0;for(const l of ls)mw=Math.max(mw,measureCtx.measureText(l).width);
+ const x=s.p[0],y=s.p[1];return[x,y-s.w*.95,x+Math.max(mw,s.w*.5),y+(ls.length-1)*s.w*LH+s.w*.3];}
+function mkText(text,x,y,size,c,a){const s={id:nextId++,t:'text',c,w:size,a,p:[x,y,0],text};s.b=textBox(s);return s;}
 
 // ===== 描画 =====
 const stage=$('stage'),base=$('base'),live=$('live'),bctx=base.getContext('2d'),lctx=live.getContext('2d',{desynchronized:true});
@@ -271,13 +291,17 @@ function clampView(){
  if(vh>=H)view.y=(H-vh)/2;else view.y=Math.max(-20/view.z,Math.min(H-vh+20/view.z,view.y));
 }
 function setWorld(ctx){ctx.setTransform(DPR*view.z,0,0,DPR*view.z,-view.x*view.z*DPR,-view.y*view.z*DPR);}
-function drawStroke(ctx,s){const p=path2d(s),sh=p._sh;ctx.globalAlpha=s.a;
+function drawStroke(ctx,s){
+ if(s.t==='text'){if(s===editing)return;ctx.globalAlpha=s.a;ctx.fillStyle=s.c;ctx.font=`${s.w}px ${TEXT_FONT}`;ctx.textBaseline='alphabetic';
+  textLines(s).forEach((l,i)=>ctx.fillText(l,s.p[0],s.p[1]+i*s.w*LH));ctx.globalAlpha=1;return;}
+ const p=path2d(s),sh=p._sh;ctx.globalAlpha=s.a;
  if(sh.type==='fill'){ctx.fillStyle=s.c;ctx.fill(p);}
  else{ctx.strokeStyle=s.c;ctx.lineWidth=sh.w;ctx.lineCap=sh.cap;ctx.lineJoin='round';ctx.stroke(p);}
  ctx.globalAlpha=1;}
 let rafPending=false;
 function redraw(){if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;paint();});}
 function paint(){
+ if(editPos)placeTextEditor();
  const c=bctx;c.setTransform(1,0,0,1,0,0);c.fillStyle=getComputedStyle(document.body).getPropertyValue('--outside')||'#e6e3dc';
  c.fillRect(0,0,base.width,base.height);
  setWorld(c);const vx0=view.x,vx1=view.x+VW/view.z,vy0=view.y,vy1=view.y+VH/view.z;
@@ -329,7 +353,7 @@ function isDrawPointer(e){return e.pointerType==='pen'||e.pointerType==='mouse'|
 function pressureOf(e){if(e.pointerType==='pen'){const p=e.pressure;return p>0?p:.5;}return .5;}
 
 stage.addEventListener('pointerdown',e=>{
- e.preventDefault();closeMenu();scrollsEl.classList.remove('open');
+ e.preventDefault();closeMenu();if(textOpen()&&!(S.tip==='text'&&e.pointerType!=='touch'))commitText();scrollsEl.classList.remove('open');
  if(e.pointerType==='mouse'&&e.button!==0){startPanMouse(e);return;}
  if(e.pointerType==='touch'){
   if(penDown)return; // 手のひらを無視
@@ -342,6 +366,7 @@ stage.addEventListener('pointerdown',e=>{
  try{stage.setPointerCapture(e.pointerId);}catch(_){}
  if(e.pointerType==='pen'){penDown=true;pinch=null;pan=null;tapG=null;}
  const[x,y]=toWorld(e.clientX,e.clientY);
+ if(S.tip==='text'){textDown(e,x,y);return;}
  if(S.tip==='eraser'){erasing={before:strokes,last:[x,y],changed:false,touch:e.pointerType==='touch',id:e.pointerId};eraseAt(x,y);drawEraserCursor(x,y);return;}
  const per=S.per[S.tip];
  cur={t:S.tip,c:S.color,w:per.size,a:per.alpha,p:[x,y,pressureOf(e)],touch:e.pointerType==='touch',id:e.pointerId,z:view.z};
@@ -356,6 +381,7 @@ stage.addEventListener('pointermove',e=>{
   if(pan&&!cur){view.x-=(e.clientX-pan.x)/view.z;view.y-=(e.clientY-pan.y)/view.z;pan={x:e.clientX,y:e.clientY};clampView();redraw();return;}
  }
  if(mousePan&&e.pointerType==='mouse'){view.x-=(e.clientX-mousePan.x)/view.z;view.y-=(e.clientY-mousePan.y)/view.z;mousePan={x:e.clientX,y:e.clientY};clampView();redraw();return;}
+ if(tdrag&&tdrag.id===e.pointerId){textMove(e);return;}
  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  if(erasing&&erasing.id===e.pointerId){for(const ev of(evs.length?evs:[e])){const[x,y]=toWorld(ev.clientX,ev.clientY);eraseAt(x,y);}
   const[x,y]=toWorld(e.clientX,e.clientY);drawEraserCursor(x,y);return;}
@@ -376,6 +402,7 @@ function endPointer(e,cancel){
    tapG=null;}
  }
  if(e.pointerType==='mouse'&&mousePan){mousePan=null;return;}
+ if(tdrag&&tdrag.id===e.pointerId){textUp(e,cancel);}
  if(erasing&&erasing.id===e.pointerId){endErase(false);}
  if(cur&&cur.id===e.pointerId){
   if(!cancel||cur.p.length>6){const s=mkStroke(cur.t,cur.c,cur.w,cur.a,cur.p);commit(strokes.concat([s]));}
@@ -407,6 +434,47 @@ function drawLive(){clearLive();if(!cur)return;setWorld(lctx);const s={id:-1,t:c
 function drawEraserCursor(x,y){clearLive();setWorld(lctx);lctx.strokeStyle='rgba(0,0,0,.5)';lctx.lineWidth=1/view.z;
  lctx.beginPath();lctx.arc(x,y,eraserR(),0,Math.PI*2);lctx.stroke();}
 
+// ===== 文字 =====
+// 文字ツールで紙を押す→その場所に入力欄。Apple Pencil で欄に手書きすると iPad のスクリブルが文字にする（キーボードでも打てる）
+// 置いた文字を押すと直す。押したまま動かすと移動。欄の外を押すと確定。中を空にして確定すると消える
+const textEd=$('textEd');let editing=null,editPos=null,tdrag=null;
+function textOpen(){return textEd.classList.contains('open');}
+function hitText(x,y){for(let i=strokes.length-1;i>=0;i--){const s=strokes[i];if(s.t!=='text')continue;const b=s.b,m=6/view.z;
+ if(x>=b[0]-m&&x<=b[2]+m&&y>=b[1]-m&&y<=b[3]+m)return s;}return null;}
+function textDown(e,x,y){const hit=hitText(x,y);
+ if(textOpen()){const same=hit&&hit===editing;commitText();if(same||!hit)return;}
+ if(hit){tdrag={id:e.pointerId,s:hit,sx:e.clientX,sy:e.clientY,ox:hit.p[0],oy:hit.p[1],moved:false};return;}
+ if(e.pointerType==='touch'&&!S.finger)return;
+ openTextEditor(null,x,y+(S.per.text.size*.95));}
+function textMove(e){const d=tdrag,dx=(e.clientX-d.sx)/view.z,dy=(e.clientY-d.sy)/view.z;if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;
+ d.moved=true;d.s.p=[d.ox+dx,d.oy+dy,0];d.s.b=textBox(d.s);redraw();}
+function textUp(e,cancel){const d=tdrag;tdrag=null;
+ if(d.moved){const moved=d.s,nx=moved.p[0],ny=moved.p[1];moved.p=[d.ox,d.oy,0];moved.b=textBox(moved);
+  const n=mkText(moved.text,nx,ny,moved.w,moved.c,moved.a);commit(strokes.map(s=>s===moved?n:s));return;}
+ if(!cancel)openTextEditor(d.s);}
+function openTextEditor(s,x,y){
+ editing=s;editPos=s?{x:s.p[0],y:s.p[1]}:{x,y};
+ const size=s?s.w:S.per.text.size,color=s?s.c:S.color,alpha=s?s.a:S.per.text.alpha;
+ textEd.value=s?s.text:'';textEd.dataset.size=size;textEd.dataset.color=color;textEd.dataset.alpha=alpha;
+ placeTextEditor();textEd.classList.add('open');redraw();
+ try{textEd.focus({preventScroll:true});}catch(_){}
+ setTimeout(()=>{textEd.focus();try{textEd.setSelectionRange(textEd.value.length,textEd.value.length);}catch(_){}},0);}
+function placeTextEditor(){if(!textEd.classList.contains('open')&&!editPos)return;const r=stage.getBoundingClientRect(),z=view.z,size=+textEd.dataset.size;
+ const px=Math.max(4,Math.min(10*size,size*z));
+ textEd.style.fontSize=px+'px';textEd.style.color=textEd.dataset.color;textEd.style.opacity=Math.max(.35,+textEd.dataset.alpha);
+ textEd.style.left=(r.left+(editPos.x-view.x)*z-5)+'px';textEd.style.top=(r.top+(editPos.y-view.y)*z-px*1.12)+'px';
+ fitTextEditor();}
+function fitTextEditor(){textEd.style.width='0px';textEd.style.height='0px';textEd.style.width=Math.max(320,textEd.scrollWidth+24)+'px';textEd.style.height=textEd.scrollHeight+'px';}
+textEd.addEventListener('input',fitTextEditor);
+textEd.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cancelText();}
+ else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();commitText();}});
+function closeTextEditor(){textEd.classList.remove('open');textEd.blur();editing=null;editPos=null;redraw();}
+function cancelText(){closeTextEditor();}
+function commitText(){if(!textEd.classList.contains('open'))return;const v=textEd.value.replace(/\s+$/,''),s=editing,pos=editPos;
+ const size=+textEd.dataset.size,color=textEd.dataset.color,alpha=+textEd.dataset.alpha;closeTextEditor();
+ if(s){if(v===s.text)return;commit(v.trim()?strokes.map(o=>o===s?mkText(v,s.p[0],s.p[1],s.w,s.c,s.a):o):strokes.filter(o=>o!==s));return;}
+ if(!v.trim())return;commit(strokes.concat([mkText(v,pos.x,pos.y,size,color,alpha)]));}
+
 // ===== 消しゴム =====
 function eraserR(){return S.eraser/2;}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?((px-ax)*dx+(py-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy);}
@@ -417,6 +485,7 @@ function eraseAt(x,y){
  for(let i=0;i<strokes.length;i++){const s=strokes[i],b=s.b;
   const keep=()=>{if(out)out.push(s);};
   if(b[2]<bx0||b[0]>bx1||b[3]<by0||b[1]>by1){keep();continue;}
+  if(s.t==='text'){const hit=segRectHit(ax,ay,x,y,r,b);if(!hit){keep();continue;}if(!out)out=strokes.slice(0,i);erasing.changed=true;continue;}
   const reach=r+(TIPS[s.t].kind==='line'?s.w/2:s.w*.35);
   // 点の間を細かくして、消しゴムがすき間を通り抜けないようにする
   const src=s.p,dense=[],stepMax=Math.max(.4,reach/2);
@@ -437,6 +506,8 @@ function eraseAt(x,y){
  }
  if(out){strokes=out;redraw();}
 }
+function segRectHit(ax,ay,x,y,r,b){const n=Math.max(1,Math.ceil(Math.hypot(x-ax,y-ay)/Math.max(1,r)));
+ for(let i=0;i<=n;i++){const px=ax+(x-ax)*i/n,py=ay+(y-ay)*i/n,dx=Math.max(b[0]-px,0,px-b[2]),dy=Math.max(b[1]-py,0,py-b[3]);if(Math.hypot(dx,dy)<r)return true;}return false;}
 function endErase(discard){
  if(discard){strokes=erasing.before;}
  else if(erasing.changed){undoStack.push(erasing.before);if(undoStack.length>200)undoStack.shift();redoStack=[];}
@@ -446,7 +517,7 @@ function endErase(discard){
 // ===== 道具のUI =====
 const tipBtns=[...document.querySelectorAll('[data-tip]')];
 tipBtns.forEach(b=>b.addEventListener('click',()=>setTip(b.dataset.tip)));
-function setTip(t){S.tip=t;syncUI();saveSettings();}
+function setTip(t){if(textOpen())commitText();S.tip=t;syncUI();saveSettings();}
 const colorsEl=$('colors');
 PALETTE.forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.title=c;
  b.addEventListener('click',()=>{S.color=c;if(S.tip==='eraser')S.tip=lastDrawTip();syncUI();saveSettings();});colorsEl.appendChild(b);});
@@ -459,6 +530,7 @@ const toSize=v=>Math.round(.5*Math.pow(160,v/100)*10)/10, fromSize=s=>Math.round
 $('size').addEventListener('input',e=>{const v=toSize(+e.target.value);if(S.tip==='eraser')S.eraser=v;else S.per[S.tip].size=v;syncUI();saveSettingsSoon();});
 $('alpha').addEventListener('input',e=>{if(S.tip!=='eraser')S.per[S.tip].alpha=+e.target.value/100;syncUI();saveSettingsSoon();});
 function syncUI(){
+ if(textEd.classList.contains('open')&&S.tip==='text'&&!editing){textEd.dataset.size=S.per.text.size;textEd.dataset.color=S.color;textEd.dataset.alpha=S.per.text.alpha;placeTextEditor();}
  if(S.tip!=='eraser')S.lastTip=S.tip;
  tipBtns.forEach(b=>b.classList.toggle('on',b.dataset.tip===S.tip));
  colorsEl.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===S.color&&S.tip!=='eraser'));
@@ -473,6 +545,7 @@ function syncUI(){
  paintPreview();
 }
 function paintPreview(){const c=$('preview'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,88,88);x.fillStyle='#fffdf8';x.fillRect(0,0,88,88);
+ if(S.tip==='text'){const per=S.per.text,fs=Math.max(10,Math.min(64,per.size*1.4));x.globalAlpha=per.alpha;x.fillStyle=S.color;x.font=`${fs}px ${TEXT_FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText('あ',44,46);x.globalAlpha=1;x.textAlign='start';return;}
  if(S.tip==='eraser'){const r=Math.min(40,S.eraser/2*1.2);x.strokeStyle='#888';x.lineWidth=2;x.beginPath();x.arc(44,44,Math.max(2,r),0,Math.PI*2);x.stroke();return;}
  const per=S.per[S.tip],k=Math.min(1.4,60/Math.max(per.size,1));const flat=[];
  for(let i=0;i<=20;i++){const t=i/20;flat.push((-28+56*t)/k,(Math.sin(t*Math.PI*2)*14)/k,Math.sin(t*Math.PI));}
@@ -537,9 +610,10 @@ function buildSvg(list){
  const m=24;x0=Math.floor(x0-m);y0=Math.floor(y0-m);x1=Math.ceil(x1+m);y1=Math.ceil(y1+m);const W=x1-x0,HH=y1-y0;
  const body=[];
  for(const s of list){const sh=shapeOf(s,S.expCenter);
+  if(sh.type==='text'){body.push(sh.svg(x0,y0));continue;}
   if(sh.type==='fill')body.push(`<path d="${segsToD(sh.segs,true,x0,y0)}" fill="${s.c}"${s.a<1?` fill-opacity="${r2(s.a)}"`:''}/>`);
   else body.push(`<path d="${segsToD(sh.segs,false,x0,y0)}" fill="none" stroke="${s.c}" stroke-width="${r2(sh.w)}"${s.a<1?` stroke-opacity="${r2(s.a)}"`:''} stroke-linecap="${sh.cap}" stroke-linejoin="round"/>`);}
- const data=JSON.stringify({app:'SketchRoll',v:1,H,offset:[x0,y0],strokes:list.map(s=>({t:s.t,c:s.c,w:s.w,a:s.a,p:s.p.map(r2)}))})
+ const data=JSON.stringify({app:'SketchRoll',v:1,H,offset:[x0,y0],strokes:list.map(s=>Object.assign({t:s.t,c:s.c,w:s.w,a:s.a,p:s.p.map(r2)},s.t==='text'?{text:s.text}:{}))})
   .replace(/&/g,'\\u0026').replace(/</g,'\\u003c').replace(/>/g,'\\u003e');
  return '<?xml version="1.0" encoding="UTF-8"?>\n'+
   `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" data-bezierkit-artboard="1" data-sketchroll="1">\n`+
@@ -563,7 +637,7 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
  setTimeout(()=>URL.revokeObjectURL(url),4000);}
 async function backup(share){await saveDoc();const ls=await listScrolls();
  const data={app:'SketchRoll',kind:'backup',v:1,saved:Date.now(),scrolls:ls.map(r=>({id:r.id,name:r.name,created:r.created,updated:r.updated,
-  strokes:(r.strokes||[]).map(s=>({t:s.t,c:s.c,w:s.w,a:s.a,p:Array.from(s.p,v=>Math.round(v*100)/100)}))}))};
+  strokes:(r.strokes||[]).map(s=>Object.assign({t:s.t,c:s.c,w:s.w,a:s.a,p:Array.from(s.p,v=>Math.round(v*100)/100)},s.t==='text'?{text:s.text}:{}))}))};
  const name=`SketchRoll-バックアップ-${stamp()}.json`,blob=new Blob([JSON.stringify(data)],{type:'application/json'});
  if(share){const file=new File([blob],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});}catch(_){}return;}}
@@ -586,20 +660,19 @@ async function openSvg(text,name){
  if(!md){toast('SketchRollで書き出したSVGではないので開けません: '+name);return;}
  let data;try{data=JSON.parse(md.textContent);}catch(_){toast('中のデータが読めませんでした');return;}
  if(!Array.isArray(data.strokes)){toast('中のデータが読めませんでした');return;}
- const list=[];for(const s of data.strokes){if(!TIPS[s.t]||!Array.isArray(s.p)||s.p.length<3)continue;
-  const c=/^#[0-9a-f]{3,8}$/i.test(s.c)?s.c:'#1a1a1a';list.push(mkStroke(s.t,c,Math.max(.1,Math.min(200,+s.w||2)),Math.max(.02,Math.min(1,+s.a||1)),s.p.map(Number)));}
+ const list=toStrokes(data.strokes);if(!list.length){toast('中に絵がありませんでした');return;}
  closeMenu();const nm=String(name).replace(/\.svg$/i,'').slice(0,60)||'開いた絵';
  if(strokes.length||undoStack.length){await createScroll(nm,list);}else{roll.name=nm;$('scrollName').textContent=nm;commit(list);}
- view.x=Math.min(...list.map(s=>s.b[0]))-40;clampView();redraw();saveDoc();toast(name+' を新しい巻物で開いた（線 '+list.length+' 本）');
+ view.x=Math.min(...list.map(s=>s.b[0]))-40;clampView();redraw();saveDoc();toast(name+' を新しい巻物で開いた（'+list.length+' 個）');
 }
 
 // ===== キーボード（iPadのキーボード・Mac用） =====
 document.addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.target.tagName==='TEXTAREA'||(e.target.tagName==='INPUT'&&e.target.type!=='range'))return;
  const k=e.key.toLowerCase();
  if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
  if(e.metaKey||e.ctrlKey)return;
- const map={p:'pen',b:'brush',n:'pencil',m:'marker',e:'eraser'};if(map[k])setTip(map[k]);
+ const map={p:'pen',b:'brush',n:'pencil',m:'marker',t:'text',e:'eraser'};if(map[k])setTip(map[k]);
  if(k==='['||k===']'){const f=k===']'?1.2:1/1.2;if(S.tip==='eraser')S.eraser=Math.max(.5,Math.min(80,S.eraser*f));else{const p=S.per[S.tip];p.size=Math.max(.5,Math.min(80,Math.round(p.size*f*10)/10));}syncUI();}
 });
 
