@@ -74,6 +74,7 @@ footer{margin-top:80px;padding-top:20px;border-top:1px solid #d8dde3;font-size:1
 <tr><td><a href="ArchKit/gym-demo.html">ArchitectureKit</a></td><td>ホバー詳細＋フローアニメ付きのAWS構成図。データ差し替えで量産</td><td><a href="ArchKit/fitbase-about.html">題材の説明</a></td></tr>
 <tr><td><a href="CadKit/index.html">CadKit</a></td><td>ブラウザ3D CAD。スケッチ拘束→押し出し・回転・有機ボディ</td><td></td></tr>
 <tr><td><a href="BezierKit/index.html">BezierKit</a></td><td>イラレ風ベジェ描画。画像トレース・筆線・可変線幅・うねり効果</td><td><a href="BezierKit/icons.html">アイコン集</a></td></tr>
+<tr><td><a href="SketchKit/index.html">SketchKit</a></td><td>iPadとApple Pencilで横に長い巻物へスケッチ。筆圧・消しゴム・手書き文字（スクリブル）。BezierKitで開けるSVGに書き出す</td><td><a href="SketchKit/README.md">使い方</a></td></tr>
 <tr><td><a href="GanttKit/index.html">GanttKit</a></td><td>触れるガントチャート。タイムカーソルで「その日の断面」を見る</td><td></td></tr>
 <tr><td><a href="CalcKit/index.html">CalcKit</a></td><td>エクセル相当の表計算。式・関数・複数シート。表をスライドやガントに書き出す</td><td><a href="CalcKit/README.md">仕様</a></td></tr>
 <tr><td><a href="CaptureKit/index.html">CaptureKit</a></td><td>Snagit代替。OS標準撮影＋日付カタログ＋検索。独自形式に縛られない</td><td></td></tr>
@@ -170,6 +171,7 @@ footer{margin-top:80px;padding-top:20px;border-top:1px solid #d8dde3;font-size:1
 <li>幅ツール・シェイプビルダー・スムーズ・単純化・クリッピングマスク・ロックを基準に整列（FreeHand流）</li>
 <li>アイコンカタログ178個同梱（資料用52＝共通・人と役割・体とコンディション・物流・製造・データと機器・授業とリサーチ／道具用126）。カタログ⇄本体を往復して図案を編集できる。kits-mcp の <code>bezierkit_icons</code> で名前・タグから引いてスライドの色で SVG に、<code>bezierkit_illust_check</code> で Kiro が描いた SVG が PPTX に図形のまま渡るかを検査</li>
 <li>実物からのアイコン化を自動化した。ロゴや写真を渡すと、マスク→トレース→96×96正規化→カタログ反映→仕上がりの自動目視まで1コマンドで通る</li>
+<li>SVGの文字（&lt;text&gt;）は文字オブジェクトとして開く。行・大きさ・色・揃え・太字/明朝を引き継ぎ、そのまま打ち直せる（SketchKitの文字ツールの文字も）</li>
 <li>入稿: 画像や図形から白フチ付きのカットラインを作り、レイヤー3枚（デザイン／カットライン／トンボ）の .ai を出す。出す前に塗り足し・間隔・端からの距離を検査。Illustratorで保存し直すドロップレット付き（nyuko/）</li>
 </ul>
 <p class="links"><a href="BezierKit/index.html">起動</a><a href="BezierKit/icons.html">アイコンカタログ</a><span class="chk">検証: python3 BezierKit/cdp-check.py（17項目）／python3 BezierKit/icon-check.py</span></p>
